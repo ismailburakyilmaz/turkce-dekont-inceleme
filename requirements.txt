@@ -1,0 +1,7 @@
+pypdf
+pypdfium2
+pillow
+numpy
+scipy
+scikit-learn
+streamlit
