@@ -1,0 +1,14 @@
+dekont_projesi/
+deneme/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.html
+*.csv
+*.json
+*.zip
+*.docx
+*.txt
+!requirements.txt
+__pycache__/
