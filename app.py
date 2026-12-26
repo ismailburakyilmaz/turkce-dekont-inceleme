@@ -1,5 +1,5 @@
 """
-app.py: YZM365 ön eleme aracının arayüzü (Streamlit). Kuralları değiştirmez; tespit.py ve goruntu.py'yi çağırır.
+app.py: dekont ön eleme aracının arayüzü (Streamlit). Kuralları değiştirmez; tespit.py ve goruntu.py'yi çağırır.
 Yalnız bu bilgisayarda çalıştır (proje kökünde):
   python -m streamlit run app.py --server.address localhost --browser.gatherUsageStats false
 Yüklenen dosya geçici klasöre yazılır, inceleme bitince silinir; hiçbir yere gönderilmez.
@@ -64,10 +64,10 @@ def kilit_gecerli() -> bool:
 
 
 def maskele(kural: str, metin: str) -> str:
-    """İçerik gerekçelerindeki tutar ve tarihleri gizler (rakam -> 9)."""
+    """İçerik gerekçelerindeki tutar ve tarihleri gizler (rakam -> •)."""
     if not kural.startswith("K"):
         return metin
-    return re.sub(r"mod-97|\d", lambda m: m[0] if len(m[0]) > 1 else "9", metin)
+    return re.sub(r"mod-97|\d", lambda m: m[0] if len(m[0]) > 1 else "•", metin)
 
 
 # ------------------------------------------------------------------ inceleme (ekrandan bağımsız)
@@ -90,6 +90,8 @@ def pdf_incele(yol: Path) -> dict:
         sinif, baslik = "temiz", "Bilinen bir düzenleme izi yok"
         ac = "Bu, dekontun gerçek olduğunu ya da paranın geldiğini kanıtlamaz. Hesap hareketinizi kontrol edin."
     ger = dict(p.split(": ", 1) for p in s["gerekceler"].split(" | ") if ": " in p)
+    if "M7_linearize" in ger:
+        ger["M7_linearize"] = "dosya web görünümü için yeniden düzenlenmiş (linearize); bankanın dosyalarında bu yok"
     return {"tur": "PDF", "banka": s["banka"].capitalize(), "skor": skor, "sinif": sinif, "baslik": baslik,
             "aciklama": ac, "kurallar": {k: s.get(k) for k in KURAL}, "gerekce": ger}
 
@@ -141,8 +143,8 @@ th{{background:#f2f4f7}}.u td{{background:#fef3f2}}.s{{border-left:6px solid {RE
 <h2>Kurallar</h2><table><tr><th>No</th><th>Kontrol</th><th>Sonuç</th><th>Ağırlık</th><th>Gerekçe</th></tr>{satir}</table>
 <h2>Bu rapor nasıl okunmalı</h2><p>Rapor bir ön elemedir, sahtelik hükmü ya da bilirkişi raporu değildir. Uyarı veren kuralların
 ağırlıkları toplanır, toplam en fazla 100 sayılır; {ESIK} ve üstü şüphelidir. Kesin doğrulama yalnız bankanın kayıtlarıyla yapılır.
-{'Gerekçelerdeki tutar ve tarihler gizlenmiştir (rakamlar 9 olarak gösterilir).' if gizle else ''}</p>
-<p>YZM365 Adli Bilişim projesi · İsmail Burak Yılmaz</p></html>"""
+{'Gerekçelerdeki tutar ve tarihler gizlenmiştir (rakamlar • olarak gösterilir).' if gizle else ''}</p>
+<p>Türkçe Dekont İnceleme · İsmail Burak Yılmaz</p></html>"""
 
 
 # ------------------------------------------------------------------ ekran
@@ -197,7 +199,7 @@ with st.sidebar:
                 "2. **İçerik:** Tutar, yazıyla tutar, IBAN ve tarihler birbiriyle uyuşuyor mu?\n"
                 "3. **Zaman:** Dosyanın saati ile dekontun saati aynı mı?")
     st.markdown(f"Uyarı veren her kontrol puan ekler. **{ESIK} ve üstü şüphelidir.**")
-    gizle = st.toggle("Tutar ve tarihleri gizle", value=True, help="Gerekçelerdeki rakamlar 9 olarak gösterilir.")
+    gizle = st.toggle("Tutar ve tarihleri gizle", value=True, help="Gerekçelerdeki rakamlar • olarak gösterilir.")
     st.divider()
     st.markdown("**Araç neyi göremez?**\n- Gerçek bir dekontun başka bir ödeme için yeniden gönderilmesini\n"
                 "- Ekran görüntüsünde çelişki bırakmayan değişiklikleri (ör. yalnız alıcı adı)\n"
@@ -206,7 +208,7 @@ with st.sidebar:
     st.caption("Kural sürümü: " + ("test ölçümünde kullanılan sürümle aynı ✔" if kilit_gecerli()
                                    else "ölçülen sürümden farklı ya da kilit yok"))
     st.caption("Dosya yalnız bu bilgisayarda incelenir ve kaydedilmez.")
-    st.caption("YZM365 Adli Bilişim · İsmail Burak Yılmaz")
+    st.caption("Türkçe Dekont İnceleme · İsmail Burak Yılmaz")
 
 st.title("Banka dekontu ön eleme aracı")
 st.write("Ziraat ve Garanti dekontlarında düzenleme izi arar, bulduğunu gerekçesiyle gösterir. "
